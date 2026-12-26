@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --color-green: #04AC4C;
+  --color-green-bright: #06AE50;
+  --color-danger: #E5484D;
+  --color-pending: #E0B14A;
+}
+
+:root {
+  --canvas: #F4F7F5;
+  --surface: #FFFFFF;
+  --elevated: #EEF3F0;
+  --navy: #081834;
+  --ink: #081834;
+  --muted: #5C6778;
+  --line: rgba(8, 24, 52, 0.08);
+  --header: rgba(255, 255, 255, 0.88);
+  --shadow: 0 18px 50px rgba(8, 24, 52, 0.08);
+  --hero: linear-gradient(160deg, #081834 0%, #0D2A4A 55%, #04AC4C 140%);
+}
+
+html.dark {
+  --canvas: #05070A;
+  --surface: #081834;
+  --elevated: #0D1B37;
+  --navy: #081834;
+  --ink: #F4F7F5;
+  --muted: #8A93A3;
+  --line: rgba(255, 255, 255, 0.08);
+  --header: rgba(8, 24, 52, 0.86);
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  --hero: linear-gradient(160deg, #081834 0%, #0A2144 60%, #06351C 140%);
+}
+
+html, body, #__nuxt {
+  min-height: 100%;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.surface {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+}
+
+.field {
+  width: 100%;
+  border-radius: 1rem;
+  background: var(--elevated);
+  color: var(--ink);
+  padding: 0.85rem 1rem;
+  outline: none;
+  border: 1px solid var(--line);
+}
+
+.btn-primary {
+  width: 100%;
+  border-radius: 1rem;
+  background: #04AC4C;
+  color: white;
+  font-weight: 600;
+  padding: 0.9rem 1rem;
+}
+
+.btn-ghost {
+  border-radius: 999px;
+  background: var(--elevated);
+  color: var(--ink);
+  padding: 0.45rem 0.85rem;
+}
+
+.btn-primary:disabled,
+.btn-ghost:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  border: 2px solid rgba(4, 172, 76, 0.25);
+  border-top-color: #04AC4C;
+  animation: zelqo-spin 0.7s linear infinite;
+}
+
+.spinner-sm {
+  width: 1rem;
+  height: 1rem;
+}
+
+@keyframes zelqo-spin {
+  to { transform: rotate(360deg); }
+}
+
+.request-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #04AC4C, transparent);
+  background-size: 40% 100%;
+  animation: zelqo-bar 1s linear infinite;
+}
+
+@keyframes zelqo-bar {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}
