@@ -1,7 +1,8 @@
+// Live read-only smoke. One VU, login once, stay under the 60 reads/minute limit.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
-const BASE = __ENV.API_BASE || 'https://zelqopay-laravel-go-backend-production-gfzgo4.laravel.cloud/api';
+const BASE = __ENV.API_BASE || 'https://zelqopay-laravel-go-backend-production-gfzgo4.laravel.cloud/api/v1';
 const LOGIN = __ENV.LOAD_LOGIN || 'ada@zelqopay.test';
 const PASSWORD = __ENV.LOAD_PASSWORD || 'password';
 

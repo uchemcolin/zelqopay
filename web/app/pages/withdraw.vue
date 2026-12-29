@@ -1,3 +1,4 @@
+<!-- Pays out to a saved Nigerian bank account after KYC. -->
 <template>
   <div class="mx-auto max-w-md space-y-6">
     <div class="surface rounded-[28px] p-6 sm:p-8">

@@ -1,3 +1,4 @@
+<!-- Starts funding and opens the Paystack or mock checkout URL. -->
 <template>
   <div class="surface mx-auto max-w-md rounded-[28px] p-6 sm:p-8">
     <h1 class="text-2xl font-semibold">Fund wallet</h1>

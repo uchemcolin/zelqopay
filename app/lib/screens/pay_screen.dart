@@ -1,3 +1,4 @@
+// Fund, send, and withdraw tabs. Checkout opens the hosted URL from the API.
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 

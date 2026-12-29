@@ -1,3 +1,4 @@
+<!-- Uploads a private identity document for admin review. -->
 <template>
   <div class="surface mx-auto max-w-lg rounded-[28px] p-6 sm:p-8">
     <h1 class="text-2xl font-semibold">Identity verification</h1>

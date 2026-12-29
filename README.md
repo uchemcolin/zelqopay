@@ -13,11 +13,11 @@ Every application primary key and foreign key is a UUID v7. Amounts are stored i
 
 ![Ada wallet home on the live web app](docs/demo/screenshots/web/home-dark-desktop.png)
 
-| Web | Android | iOS | macOS |
-| --- | --- | --- | --- |
-| ![Web home](docs/demo/screenshots/web/home-dark-desktop.png) | ![Android home](docs/demo/screenshots/android/home-dark.png) | ![iOS home](docs/demo/screenshots/ios/home-dark.png) | ![macOS home](docs/demo/screenshots/macos/home-dark.png) |
+| Web | Android | iOS | macOS | Windows |
+| --- | --- | --- | --- | --- |
+| ![Web home](docs/demo/screenshots/web/home-dark-desktop.png) | ![Android home](docs/demo/screenshots/android/home-dark.png) | ![iOS home](docs/demo/screenshots/ios/home-dark.png) | ![macOS home](docs/demo/screenshots/macos/home-dark.png) | ![Windows home](docs/demo/screenshots/windows/home-dark.png) |
 
-Windows capture is documented in [docs/windows-github-linkedin.md](docs/windows-github-linkedin.md). Flutter web and Linux are out of scope.
+Flutter web and Linux are out of scope.
 
 The live stack is Laravel Cloud for the API, worker, and scheduler, Cloudflare Workers for Nuxt, Postgres, and Redis.
 
@@ -76,7 +76,7 @@ KYC files are stored on Laravel's local disk at `backend/storage/app/private` an
 
 With `APP_DEBUG=true`, OTP request responses include `debug_code` and the API still queues the login email. Mail failures are logged; the OTP request still succeeds.
 
-If `PAYSTACK_SECRET_KEY` is empty, funding uses the local mock checkout at `/api/mock/checkout/{reference}`.
+If `PAYSTACK_SECRET_KEY` is empty, funding uses the local mock checkout at `/api/v1/mock/checkout/{reference}`.
 
 ### Email
 
@@ -111,7 +111,7 @@ cd app
 flutter run
 ```
 
-Android emulator API base: `http://10.0.2.2:8080/api`. iOS simulator, macOS, and Windows: `http://127.0.0.1:8080/api`. Point Flutter at Laravel Cloud with `--dart-define=API_BASE=https://zelqopay-laravel-go-backend-production-gfzgo4.laravel.cloud/api`.
+Android emulator API base: `http://10.0.2.2:8080/api/v1`. iOS simulator, macOS, and Windows: `http://127.0.0.1:8080/api/v1`. Point Flutter at Laravel Cloud with `--dart-define=API_BASE=https://zelqopay-laravel-go-backend-production-gfzgo4.laravel.cloud/api/v1`.
 
 ## Tests
 
@@ -127,18 +127,9 @@ Local k6 results are in [load/REPORT.md](load/REPORT.md). Live production checks
 
 ## Docs
 
-- [Architecture](docs/architecture.md)
-- [Database schema](docs/database-schema.md)
-- [Transaction lifecycle](docs/transaction-lifecycle.md)
-- [Locking strategy](docs/locking.md)
-- [AWS deploy plan](docs/deploy-aws.md)
-- [Cloudflare Nuxt hosting plan](docs/deploy-cloudflare.md)
-- [Laravel Cloud deploy plan](docs/deploy-laravel-cloud.md)
-- [Linode deploy plan](docs/deploy-linode.md)
-- [DigitalOcean deploy plan](docs/deploy-digitalocean.md)
-- [Trade-offs](docs/trade-offs.md)
-- [Flutter setup](docs/flutter-setup.md)
-- [Windows, GitHub, and LinkedIn](docs/windows-github-linkedin.md)
+Public demo media lives under [docs/demo](docs/demo/README.md). Architecture, schema, locking, and deploy notes stay in the local `docs/` folder and are not published to GitHub.
+
 - [Backend README](backend/README.md)
 - [Web README](web/README.md)
 - [Flutter README](app/README.md)
+- [Demo capture notes](docs/demo/README.md)

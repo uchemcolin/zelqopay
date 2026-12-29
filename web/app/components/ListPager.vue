@@ -1,3 +1,4 @@
+<!-- Previous/next pager bound to Laravel pagination metadata. -->
 <script setup lang="ts">
 const page = defineModel<number>('page', { default: 1 })
 const pageSize = defineModel<number>('pageSize', { default: 15 })

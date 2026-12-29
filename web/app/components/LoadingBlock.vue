@@ -1,3 +1,4 @@
+<!-- Page-level spinner used while wallet data loads. -->
 <template>
   <div class="flex flex-col items-center justify-center gap-3 py-10" role="status" aria-live="polite">
     <span class="spinner" aria-hidden="true" />

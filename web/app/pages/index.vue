@@ -1,3 +1,4 @@
+<!-- Wallet home. Balance, fund, send, and withdraw all go through useApi. -->
 <template>
   <div class="space-y-6">
     <LoadingBlock v-if="loading && !wallet" label="Loading wallet…" />

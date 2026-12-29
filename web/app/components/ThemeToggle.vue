@@ -1,3 +1,4 @@
+<!-- Switches dark and light without leaving the current page. -->
 <script setup lang="ts">
 const { theme, toggle, init } = useTheme()
 const ready = ref(false)

@@ -1,3 +1,4 @@
+// Flutter wallet entrypoint. Routes cover login, register, home, activity, pay, and profile.
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';

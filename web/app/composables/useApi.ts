@@ -1,3 +1,4 @@
+// Browser and SSR API client. Base URL comes from NUXT_PUBLIC_API_BASE and already includes /api/v1.
 export type User = {
   id: string
   firstname: string

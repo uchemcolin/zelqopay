@@ -1,8 +1,9 @@
+// Local wallet journey with transfers. Do not point this at Laravel Cloud or Supabase.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { SharedArray } from 'k6/data';
 
-const BASE = __ENV.API_BASE || 'http://127.0.0.1:8081/api';
+const BASE = __ENV.API_BASE || 'http://127.0.0.1:8081/api/v1';
 const USERS = Number(__ENV.LOAD_USERS || 2000);
 
 const accounts = new SharedArray('accounts', () => {

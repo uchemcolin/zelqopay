@@ -1,3 +1,4 @@
+// Filterable history. Status chips wrap so they stay tappable on small phones.
 import 'package:material_ui/material_ui.dart';
 
 import '../main.dart';

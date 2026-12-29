@@ -1,3 +1,4 @@
+// Password or email OTP login. Tokens go to secure storage.
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 

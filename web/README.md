@@ -39,9 +39,9 @@ Start the API against the MacBook Postgres first. KYC uploads go to the Laravel 
 
 ## API base
 
-Browser calls use `NUXT_PUBLIC_API_BASE` (default `http://localhost:8080/api`).
+Browser calls use `NUXT_PUBLIC_API_BASE` (default `http://localhost:8080/api/v1`).
 
-Inside Docker, SSR uses `NUXT_API_BASE=http://api:8000/api` so the Nuxt server does not call `localhost` from inside the container.
+Inside Docker, SSR uses `NUXT_API_BASE=http://api:8000/api/v1` so the Nuxt server does not call `localhost` from inside the container.
 
 ## Demo login
 

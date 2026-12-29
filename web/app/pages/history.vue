@@ -1,3 +1,4 @@
+<!-- Activity list with search, type, status, date filters, and pagination. -->
 <template>
   <div>
     <h1 class="text-2xl font-semibold">Activity</h1>

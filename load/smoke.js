@@ -1,7 +1,8 @@
+// Local k6 smoke against /api/v1. Needs LOAD_TEST=true on the API.
 import http from 'k6/http';
 import { check } from 'k6';
 
-const BASE = __ENV.API_BASE || 'http://127.0.0.1:8081/api';
+const BASE = __ENV.API_BASE || 'http://127.0.0.1:8081/api/v1';
 
 export const options = {
   vus: 5,

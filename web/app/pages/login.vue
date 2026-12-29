@@ -1,3 +1,4 @@
+<!-- Password or email OTP login. The bearer token is stored in the zelqo_token cookie. -->
 <template>
   <div class="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
     <section class="hidden rounded-[32px] p-10 text-white lg:block" style="background: var(--hero)">

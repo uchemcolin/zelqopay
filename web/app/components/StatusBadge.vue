@@ -1,3 +1,4 @@
+<!-- Maps transaction and KYC statuses to colour tokens. -->
 <script setup lang="ts">
 const props = defineProps<{ value: string }>()
 const tone = computed(() => {

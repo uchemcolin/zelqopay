@@ -27,7 +27,7 @@ Admin operations stay on the Nuxt `/admin` console.
 - Full Xcode and CocoaPods for iOS and macOS. This Mac has Xcode 26.0.1 and CocoaPods 1.17.0
 - Visual Studio with Desktop development with C++ for Windows builds
 
-See [docs/flutter-setup.md](../docs/flutter-setup.md).
+Windows builds need Visual Studio with Desktop development with C++. Point a live build at Laravel Cloud with `--dart-define=API_BASE=https://zelqopay-laravel-go-backend-production-gfzgo4.laravel.cloud/api/v1`.
 
 ## Run
 
@@ -42,13 +42,13 @@ flutter build ios --simulator
 flutter build macos
 ```
 
-iOS Simulator and macOS talk to `http://127.0.0.1:8080/api`. The iOS runner allows that local HTTP, and the macOS sandbox allows outgoing network calls.
+iOS Simulator and macOS talk to `http://127.0.0.1:8080/api/v1`. The iOS runner allows that local HTTP, and the macOS sandbox allows outgoing network calls.
 
 API bases:
 
-- Android emulator: `http://10.0.2.2:8080/api`
-- iOS simulator, macOS, Windows: `http://127.0.0.1:8080/api`
-- Live Laravel Cloud: pass `--dart-define=API_BASE=https://zelqopay-laravel-go-backend-production-gfzgo4.laravel.cloud/api`
+- Android emulator: `http://10.0.2.2:8080/api/v1`
+- iOS simulator, macOS, Windows: `http://127.0.0.1:8080/api/v1`
+- Live Laravel Cloud: pass `--dart-define=API_BASE=https://zelqopay-laravel-go-backend-production-gfzgo4.laravel.cloud/api/v1`
 
 ## Demo login
 

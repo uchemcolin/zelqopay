@@ -1,3 +1,4 @@
+// Theme defaults to dark and persists in localStorage.
 export function useTheme() {
   const theme = useState<'light' | 'dark'>('zelqo_theme', () => 'dark')
 

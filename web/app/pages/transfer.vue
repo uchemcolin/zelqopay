@@ -1,3 +1,4 @@
+<!-- Sends money to another ZelqoPay login. useApi attaches an Idempotency-Key. -->
 <template>
   <div class="surface mx-auto max-w-md rounded-[28px] p-6 sm:p-8">
     <h1 class="text-2xl font-semibold">Send money</h1>

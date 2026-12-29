@@ -1,3 +1,4 @@
+<!-- Admin console. The API still returns 403 unless the token role is admin. -->
 <template>
   <div class="space-y-6">
     <div>

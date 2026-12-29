@@ -54,6 +54,9 @@ app/ios/Flutter/ephemeral/
 app/macos/Flutter/ephemeral/
 app/windows/flutter/ephemeral/
 
+# Local architecture and deploy notes. Keep them on disk, not on GitHub.
+docs/*.md
+
 # Demo leftovers
 docs/demo/raw/
 

@@ -1,6 +1,6 @@
 # ZelqoPay k6 load tests
 
-These scripts hit the Laravel Go API. Nuxt is a client of that API, so the heavy load stays on `/api`.
+These scripts hit the Laravel Go API. Nuxt is a client of that API, so the heavy load stays on `/api/v1`.
 
 Do not run the local wallet journey against Supabase or the live Laravel Cloud API. Use a dedicated local database for that run.
 

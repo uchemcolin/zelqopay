@@ -1,3 +1,4 @@
+<!-- Shared wallet chrome: nav, theme toggle, and the request progress bar. -->
 <template>
   <div class="min-h-screen" style="background: var(--canvas); color: var(--ink)">
     <div v-if="api.pending.value" class="request-bar" role="progressbar" aria-label="Waiting for ZelqoPay" />

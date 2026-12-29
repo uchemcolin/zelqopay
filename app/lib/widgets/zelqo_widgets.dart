@@ -1,3 +1,4 @@
+// Shared buttons, error banners, and loading blocks.
 import 'package:material_ui/material_ui.dart';
 
 import '../api/client.dart';

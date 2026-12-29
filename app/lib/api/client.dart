@@ -1,3 +1,4 @@
+// Dio client for /api/v1. Live builds pass API_BASE. Money writes send a fresh Idempotency-Key.
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -52,9 +53,9 @@ class ApiClient {
     const fromEnv = String.fromEnvironment('API_BASE');
     if (fromEnv.isNotEmpty) return fromEnv;
     if (!kIsWeb && Platform.isAndroid) {
-      return 'http://10.0.2.2:8080/api';
+      return 'http://10.0.2.2:8080/api/v1';
     }
-    return 'http://127.0.0.1:8080/api';
+    return 'http://127.0.0.1:8080/api/v1';
   }
 
   Future<Map<String, dynamic>> post(String path, Map<String, dynamic> body, {bool idempotent = false}) async {

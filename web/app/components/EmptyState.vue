@@ -1,3 +1,4 @@
+<!-- Empty list copy for history, inbox, and admin tables. -->
 <script setup lang="ts">
 defineProps<{ title: string, body?: string }>()
 </script>

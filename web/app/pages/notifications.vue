@@ -1,3 +1,4 @@
+<!-- Inbox of funding, transfer, withdrawal, and KYC notices. -->
 <template>
   <div>
     <h1 class="text-2xl font-semibold">Inbox</h1>

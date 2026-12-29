@@ -1,3 +1,4 @@
+// Redirects guests to login. Admin pages also require role admin after /me.
 export default defineNuxtRouteMiddleware(async (to) => {
   const api = useApi()
   if (!api.token.value) {

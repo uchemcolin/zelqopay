@@ -1,3 +1,4 @@
+<!-- Submit button that stays disabled while the API request is in flight. -->
 <template>
   <button :class="kind === 'ghost' ? 'btn-ghost' : 'btn-primary'" :type="type" :disabled="busy || disabled">
     <span v-if="busy" class="inline-flex items-center justify-center gap-2">

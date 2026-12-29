@@ -1,3 +1,4 @@
+// Live Nuxt HTML smoke. It does not log in or call the API.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 

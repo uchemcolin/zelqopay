@@ -1,3 +1,4 @@
+// Balance card and recent activity. Fund, send, and withdraw open the matching Pay tab.
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 

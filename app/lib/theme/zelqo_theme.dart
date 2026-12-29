@@ -1,3 +1,4 @@
+// Logo colours for dark and light. Dark is the default.
 import 'package:material_ui/material_ui.dart';
 
 class ZelqoColors {

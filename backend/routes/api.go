@@ -22,7 +22,15 @@ import (
 	"app/support"
 )
 
+// API registers JSON routes under Laravel Go's /api prefix.
+// First-party clients call /api/v1. Paystack still posts to
+// /api/webhooks/paystack, so that unversioned webhook path stays mounted.
 func API(route *routing.Router, cfg *config.Config) {
+	route.Post("/webhooks/paystack", webhooks.Paystack)
+	registerClientRoutes(route.Prefix("/v1"))
+}
+
+func registerClientRoutes(route *routing.Router) {
 	route.Get("/version", version)
 
 	authLimit := middleware.ThrottlePerMinute(support.RateLimitPerMinute("AUTH_RATE_LIMIT_PER_MINUTE", 10)).WithBucket("auth")
@@ -71,5 +79,5 @@ func API(route *routing.Router, cfg *config.Config) {
 }
 
 func version(*web.Request) *web.Response {
-	return web.JSON(map[string]string{"laravel": laravel.Version, "app": "ZelqoPay"})
+	return web.JSON(map[string]string{"laravel": laravel.Version, "app": "ZelqoPay", "api": "v1"})
 }
