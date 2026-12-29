@@ -6,12 +6,17 @@ import '../screens/home_screen.dart';
 import '../theme/zelqo_theme.dart';
 import '../widgets/zelqo_widgets.dart';
 
+/// Paginated transaction history with type and status filters.
 class ActivityScreen extends StatefulWidget {
+  /// Creates the activity route.
   const ActivityScreen({super.key});
+
+  /// Creates mutable filter and page state.
   @override
   State<ActivityScreen> createState() => _ActivityScreenState();
 }
 
+/// Loads `/transactions` with optional type, status, and page query params.
 class _ActivityScreenState extends State<ActivityScreen> {
   List<dynamic> rows = [];
   String type = '';
@@ -21,12 +26,14 @@ class _ActivityScreenState extends State<ActivityScreen> {
   bool loading = true;
   String? error;
 
+  /// Fetches the first page after the screen is inserted.
   @override
   void initState() {
     super.initState();
     load();
   }
 
+  /// Reloads the current page using the selected type and status filters.
   Future<void> load() async {
     setState(() {
       loading = true;
@@ -52,6 +59,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
     }
   }
 
+  /// Type filter: All, Funding, Transfer, Withdraw. Changing type resets to page 1.
   Widget _typeBar() {
     return Align(
       alignment: Alignment.centerLeft,
@@ -81,6 +89,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
     );
   }
 
+  /// Status filter chips wrap onto extra rows so they stay tappable on small phones.
   Widget _statusChips() {
     const options = [
       ('', 'All'),
@@ -94,6 +103,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
       runSpacing: 8,
       children: [
         for (final option in options)
+          // Activity filter chips: tap to set status and reload from page 1.
           FilterChip(
             label: Text(
               option.$2,
@@ -116,6 +126,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
     );
   }
 
+  /// Builds type bar, wrapping status chips, rows, and previous/next paging.
   @override
   Widget build(BuildContext context) {
     return ListView(

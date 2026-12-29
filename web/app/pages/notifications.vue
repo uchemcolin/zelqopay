@@ -37,6 +37,8 @@
 </template>
 
 <script setup lang="ts">
+// Notification inbox. Auth required. Type and status filters plus Laravel
+// pagination (page, per_page, last_page, total) go to GET /notifications.
 definePageMeta({ middleware: 'auth' })
 const api = useApi()
 const rows = ref<any[]>([])
@@ -48,6 +50,7 @@ const loading = ref(true)
 const error = ref('')
 const filters = reactive({ type: '', status: '' })
 
+// GET /notifications. Empty type/status are omitted so the API returns all rows.
 async function load() {
   loading.value = true
   error.value = ''
@@ -66,6 +69,7 @@ async function load() {
   }
 }
 
+// Applying filters always resets to page 1.
 function apply() {
   page.value = 1
   load()

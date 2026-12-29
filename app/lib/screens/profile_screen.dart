@@ -6,24 +6,31 @@ import '../main.dart';
 import '../theme/zelqo_theme.dart';
 import '../widgets/zelqo_widgets.dart';
 
+/// Profile: identity from `/me`, theme switch, and sign out.
 class ProfileScreen extends StatefulWidget {
+  /// Creates the profile route.
   const ProfileScreen({super.key});
+
+  /// Creates mutable profile and sign-out state.
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
+/// Loads the signed-in user and handles logout.
 class _ProfileScreenState extends State<ProfileScreen> {
   Map<String, dynamic>? me;
   bool loading = true;
   bool signingOut = false;
   String? error;
 
+  /// Fetches `/me` after the screen is inserted.
   @override
   void initState() {
     super.initState();
     load();
   }
 
+  /// Reloads legal name, email, phone, and KYC status.
   Future<void> load() async {
     setState(() {
       loading = true;
@@ -43,12 +50,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  /// Clears the stored token and returns to login.
   Future<void> signOut() async {
     setState(() => signingOut = true);
     await api.logout();
     if (mounted) context.go('/login');
   }
 
+  /// Builds identity cards, the dark/light switch, and the sign-out button.
   @override
   Widget build(BuildContext context) {
     final name = displayName(me);
@@ -141,13 +150,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
+/// Labelled identity row used for legal name, email, and phone.
 class _InfoRow extends StatelessWidget {
+  /// Creates a row with [icon], [label], and [value].
   const _InfoRow({required this.icon, required this.label, required this.value});
 
   final IconData icon;
   final String label;
   final String value;
 
+  /// Renders the icon beside the muted label and bold value.
   @override
   Widget build(BuildContext context) {
     final muted = zelqoMuted(context);

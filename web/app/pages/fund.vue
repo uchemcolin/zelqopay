@@ -12,12 +12,18 @@
 </template>
 
 <script setup lang="ts">
+// Fund wallet. Auth required. The form takes naira; the API expects kobo.
+// POST /funding is idempotent so a double-click cannot create two checkouts.
 definePageMeta({ middleware: 'auth' })
 const api = useApi()
 const nairaAmount = ref(1000)
 const error = ref('')
 const busy = ref(false)
 
+// POST /funding with amount_kobo and an Idempotency-Key. On success the
+// browser leaves the SPA and opens authorization_url (Paystack or local mock).
+// busy stays true on success because the page is navigating away; it is
+// cleared only when the request fails so the user can retry.
 async function submit() {
   error.value = ''
   busy.value = true

@@ -1,3 +1,4 @@
+// Widget tests for login, register, theme, error/loading widgets, and activity filters.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zelqopay/main.dart';
@@ -5,6 +6,7 @@ import 'package:zelqopay/screens/activity_screen.dart';
 import 'package:zelqopay/theme/zelqo_theme.dart';
 import 'package:zelqopay/widgets/zelqo_widgets.dart';
 
+/// Registers widget tests for brand, navigation, theme, and filter layout.
 void main() {
   testWidgets('login screen renders ZelqoPay brand', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -78,6 +80,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(theme: zelqoTheme(), home: const Scaffold(body: ActivityScreen())));
     await tester.pump();
     await tester.pump(const Duration(seconds: 15));
+    // Status chips wrap so Withdraw and Completed stay on-screen at 390px.
     expect(find.text('Withdraw'), findsOneWidget);
     expect(find.text('Completed'), findsOneWidget);
     final withdraw = tester.getRect(find.text('Withdraw'));

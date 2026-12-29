@@ -2,6 +2,7 @@
 <template>
   <div class="surface mx-auto max-w-md rounded-[28px] p-6 sm:p-8">
     <h1 class="text-2xl font-semibold">Send money</h1>
+    <!-- First submit only reviews; the second submit posts the transfer. -->
     <form class="mt-6 space-y-4" @submit.prevent="confirming ? submit() : confirming = true">
       <input v-model="recipient" class="field" placeholder="Recipient email or phone">
       <input v-model.number="nairaAmount" type="number" min="1" class="field" placeholder="Amount (NGN)">
@@ -16,6 +17,9 @@
 </template>
 
 <script setup lang="ts">
+// Send money to another ZelqoPay user by email or phone. Auth required.
+// The first form submit only shows a confirmation; the second POSTs /transfers
+// with an Idempotency-Key so a retry cannot debit twice.
 definePageMeta({ middleware: 'auth' })
 const api = useApi()
 const recipient = ref('')
@@ -25,6 +29,8 @@ const error = ref('')
 const success = ref('')
 const busy = ref(false)
 
+// POST /transfers with recipient, amount_kobo, and Idempotency-Key.
+// Amount is entered in naira and converted to kobo before the request.
 async function submit() {
   error.value = ''
   success.value = ''

@@ -10,6 +10,9 @@
 </template>
 
 <script setup lang="ts">
+// Submit (or action) button used on login, money forms, and admin filters.
+// While busy is true the button is disabled and shows busyLabel plus a spinner
+// so a double-click cannot fire a second POST. kind switches primary vs ghost.
 withDefaults(defineProps<{
   busy?: boolean
   disabled?: boolean

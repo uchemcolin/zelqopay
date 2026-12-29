@@ -1,4 +1,5 @@
 // Live Nuxt HTML smoke. It does not log in or call the API.
+// Live scripts must stay read-only and under rate limits.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
@@ -15,6 +16,10 @@ export const options = {
   },
 };
 
+/**
+ * Default VU loop: GET public HTML routes and check status, content type, and brand.
+ * No login, no API writes. Sleep keeps the live frontend run under rate limits.
+ */
 export default function liveFrontend() {
   for (const path of PATHS) {
     const res = http.get(`${BASE}${path}`, {

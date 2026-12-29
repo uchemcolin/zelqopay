@@ -1,5 +1,7 @@
 <!-- Empty list copy for history, inbox, and admin tables. -->
 <script setup lang="ts">
+// Presentational empty state. title is required; body is optional helper text
+// such as "Fund your wallet to see activity here."
 defineProps<{ title: string, body?: string }>()
 </script>
 

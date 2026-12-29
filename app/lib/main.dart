@@ -20,18 +20,22 @@ final api = ApiClient();
 final naira = NumberFormat.currency(locale: 'en_NG', symbol: '₦');
 final themeMode = ValueNotifier(ThemeMode.dark);
 
+/// Restores theme from secure storage, wires 401 sign-out, then runs the app.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
+    // Theme preference is stored beside the session token.
     final stored = await api.readStored('theme');
     if (stored == 'light') themeMode.value = ThemeMode.light;
   } catch (_) {
     themeMode.value = ThemeMode.dark;
   }
+  // A 401 on a signed-in request clears the token and returns to login.
   api.onUnauthorized = () => router.go('/login');
   runApp(const ZelqoApp());
 }
 
+/// Applies [mode] immediately and persists it when secure storage is available.
 Future<void> setThemeMode(ThemeMode mode) async {
   themeMode.value = mode;
   try {
@@ -41,9 +45,12 @@ Future<void> setThemeMode(ThemeMode mode) async {
   }
 }
 
+/// Root MaterialApp that follows [themeMode] and the GoRouter table.
 class ZelqoApp extends StatelessWidget {
+  /// Creates the app shell.
   const ZelqoApp({super.key});
 
+  /// Rebuilds light and dark themes when the toggle changes.
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThemeMode>(
@@ -92,10 +99,13 @@ final router = GoRouter(
   ],
 );
 
+/// Signed-in chrome: bottom nav on phones, rail on wide layouts.
 class WalletShell extends StatelessWidget {
+  /// Wraps a wallet route with Home / Activity / Pay / Profile navigation.
   const WalletShell({super.key, required this.child});
   final Widget child;
 
+  /// Picks the selected tab from the current path and builds rail or bottom nav.
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 820;
@@ -107,6 +117,7 @@ class WalletShell extends StatelessWidget {
       _ => 0,
     };
 
+    /// Routes a nav index to the matching wallet path.
     void go(int value) {
       switch (value) {
         case 1:

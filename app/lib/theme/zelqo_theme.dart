@@ -1,6 +1,7 @@
 // Logo colours for dark and light. Dark is the default.
 import 'package:material_ui/material_ui.dart';
 
+/// Brand palette taken from the ZelqoPay logo: navy, green, and canvas.
 class ZelqoColors {
   static const canvas = Color(0xFF05070A);
   static const navy = Color(0xFF081834);
@@ -17,14 +18,17 @@ class ZelqoColors {
   static const lightMuted = Color(0xFF5C6778);
 }
 
+/// Primary text colour for the current brightness.
 Color zelqoInk(BuildContext context) {
   return Theme.of(context).brightness == Brightness.dark ? Colors.white : ZelqoColors.lightInk;
 }
 
+/// Secondary text colour for the current brightness.
 Color zelqoMuted(BuildContext context) {
   return Theme.of(context).brightness == Brightness.dark ? ZelqoColors.muted : ZelqoColors.lightMuted;
 }
 
+/// Builds Material 3 theme data. Dark is the default wallet look.
 ThemeData zelqoTheme({Brightness brightness = Brightness.dark}) {
   final dark = brightness == Brightness.dark;
   final ink = dark ? Colors.white : ZelqoColors.lightInk;

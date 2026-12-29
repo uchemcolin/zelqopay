@@ -6,6 +6,7 @@
     <ErrorBanner v-else-if="loadError" class="mt-4" :message="loadError" @retry="load" />
     <template v-else>
       <div class="mt-3"><StatusBadge :value="status" /></div>
+      <!-- Multipart upload: front is required; back and selfie are optional. -->
       <form class="mt-6 space-y-4" @submit.prevent="submit">
         <select v-model="documentType" class="field">
           <option value="nin">NIN</option>
@@ -24,6 +25,9 @@
 </template>
 
 <script setup lang="ts">
+// KYC page. Auth required. Loads the current kyc_status, then lets the user
+// upload identity images. The POST body is FormData, not JSON, so useApi
+// skips Content-Type and the browser sets the multipart boundary.
 definePageMeta({ middleware: 'auth' })
 const api = useApi()
 const status = ref('unverified')
@@ -37,6 +41,7 @@ const success = ref('')
 const loading = ref(true)
 const busy = ref(false)
 
+// GET /kyc. Only the status string is needed to show the badge.
 async function load() {
   loading.value = true
   loadError.value = ''
@@ -52,6 +57,9 @@ async function load() {
 
 onMounted(load)
 
+// POST /kyc as FormData. Front is required on the client before the request.
+// Back and selfie are appended only when the user picked a file. On success
+// the status flips to pending until an admin reviews the documents.
 async function submit() {
   error.value = ''
   success.value = ''

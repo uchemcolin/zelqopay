@@ -7,5 +7,7 @@
 </template>
 
 <script setup lang="ts">
+// Full-width loading placeholder. Pages pass a label such as "Loading wallet…".
+// Defaults to "Loading…" when the parent omits the prop.
 withDefaults(defineProps<{ label?: string }>(), { label: 'Loading…' })
 </script>

@@ -127,7 +127,7 @@ Local k6 results are in [load/REPORT.md](load/REPORT.md). Live production checks
 
 ## Docs
 
-Public demo media lives under [docs/demo](docs/demo/README.md). Architecture, schema, locking, and deploy notes stay in the local `docs/` folder and are not published to GitHub.
+Public demo media lives under [docs/demo](docs/demo/README.md). Architecture, schema, locking, deploy notes, and `ZelqoPay BRD.md` stay on disk and are not published to GitHub.
 
 - [Backend README](backend/README.md)
 - [Web README](web/README.md)

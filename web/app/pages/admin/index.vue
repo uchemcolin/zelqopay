@@ -110,6 +110,10 @@
 </template>
 
 <script setup lang="ts">
+// Admin operations console. Auth middleware redirects non-admins to /.
+// The Laravel API still returns 403 on /admin/* if the token role is not admin,
+// so a stale client-side role cannot bypass the server check.
+// Each tab has its own page, page size, total, and last_page from Laravel pagination.
 definePageMeta({ middleware: 'auth' })
 const api = useApi()
 const tabs = ['users', 'transactions', 'kyc', 'audit', 'reconciliation']
@@ -152,12 +156,15 @@ const runSize = ref(15)
 const runTotal = ref(0)
 const runLast = ref(1)
 
+// Builds page, per_page, and any non-empty filter keys as a query string.
 function params(page: number, size: number, filters: Record<string, string>) {
   const query = new URLSearchParams({ page: String(page), per_page: String(size) })
   Object.entries(filters).forEach(([key, value]) => { if (value) query.set(key, value) })
   return query
 }
 
+// Shared busy/error wrapper for list loads and mutations. A 403 from /admin/*
+// surfaces as "You do not have permission to do that." via useApi.
 async function withBusy(action: () => Promise<void>) {
   error.value = ''
   busy.value = true
@@ -171,6 +178,7 @@ async function withBusy(action: () => Promise<void>) {
   }
 }
 
+// GET /admin/users. Passing next (usually 1) resets the page after a filter submit.
 async function loadUsers(next?: number) {
   if (next) userPage.value = next
   await withBusy(async () => {
@@ -181,6 +189,7 @@ async function loadUsers(next?: number) {
   })
 }
 
+// GET /admin/transactions with the current filters and pagination.
 async function loadTx(next?: number) {
   if (next) txPage.value = next
   await withBusy(async () => {
@@ -191,6 +200,7 @@ async function loadTx(next?: number) {
   })
 }
 
+// GET /admin/kyc. The queue is what admins approve or reject.
 async function loadKyc(next?: number) {
   if (next) kycPage.value = next
   await withBusy(async () => {
@@ -201,6 +211,7 @@ async function loadKyc(next?: number) {
   })
 }
 
+// GET /admin/audit-logs. Search by action and optional from-date.
 async function loadAudit(next?: number) {
   if (next) auditPage.value = next
   await withBusy(async () => {
@@ -211,6 +222,7 @@ async function loadAudit(next?: number) {
   })
 }
 
+// GET /admin/reconciliation. Lists previous match/discrepancy runs.
 async function loadRuns() {
   await withBusy(async () => {
     const result = await api.request<Page<any>>(`/admin/reconciliation?page=${runPage.value}&per_page=${runSize.value}`)
@@ -220,6 +232,8 @@ async function loadRuns() {
   })
 }
 
+// Initial load: fetch every tab in parallel so switching tabs is instant.
+// A 403 on any of these requests fails the whole Promise.all.
 async function load() {
   loading.value = true
   await withBusy(async () => {
@@ -254,6 +268,7 @@ async function load() {
 }
 onMounted(load)
 
+// POST /admin/transactions/{id}/retry, then refresh the current transaction page.
 async function retry(id: string) {
   await withBusy(async () => {
     await api.request(`/admin/transactions/${id}/retry`, { method: 'POST' })
@@ -262,6 +277,8 @@ async function retry(id: string) {
   })
 }
 
+// POST /admin/transactions/{id}/reverse. A reason is required; cancelling the
+// prompt aborts without calling the API.
 async function reverse(id: string) {
   const reason = prompt('Reversal reason')
   if (!reason) return
@@ -272,6 +289,8 @@ async function reverse(id: string) {
   })
 }
 
+// POST /admin/kyc/{id}/review. Approve sends an empty reason; reject uses a
+// fixed "Documents unclear" note, then reloads the KYC queue.
 async function review(id: string, approve: boolean) {
   await withBusy(async () => {
     await api.request(`/admin/kyc/${id}/review`, { method: 'POST', body: JSON.stringify({ approve, reason: approve ? '' : 'Documents unclear' }) })
@@ -280,6 +299,7 @@ async function review(id: string, approve: boolean) {
   })
 }
 
+// POST /admin/reconciliation starts a new run, then reloads the run list.
 async function reconcile() {
   await withBusy(async () => {
     await api.request('/admin/reconciliation', { method: 'POST', body: JSON.stringify({}) })

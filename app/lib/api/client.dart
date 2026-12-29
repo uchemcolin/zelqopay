@@ -7,7 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:uuid/uuid.dart';
 
+/// User-facing API failure with optional HTTP status and Laravel field errors.
 class ApiException implements Exception {
+  /// Builds an error that screens can show without parsing Dio payloads.
   ApiException({
     required this.message,
     this.status,
@@ -18,13 +20,17 @@ class ApiException implements Exception {
   final int? status;
   final Map<String, List<String>> fieldErrors;
 
+  /// True when the API rejected the bearer token or credentials.
   bool get unauthorized => status == 401;
 
+  /// Returns the message so catch blocks can display it directly.
   @override
   String toString() => message;
 }
 
+/// Shared Dio client: attaches the stored token, maps errors, and signs out on 401.
 class ApiClient {
+  /// Configures timeouts, JSON Accept, and a request interceptor that adds Bearer auth.
   ApiClient() {
     dio = Dio(BaseOptions(
       baseUrl: _baseUrl(),
@@ -34,6 +40,7 @@ class ApiClient {
       receiveTimeout: const Duration(seconds: 20),
     ));
     dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) async {
+      // Session token lives in secure storage, not in memory-only prefs.
       final token = await readStored('token');
       if (token != null) {
         options.headers['Authorization'] = 'Bearer $token';
@@ -43,30 +50,37 @@ class ApiClient {
   }
 
   late final Dio dio;
+  // Tokens and theme use the platform keychain / encrypted prefs.
   final storage = const FlutterSecureStorage(
     mOptions: MacOsOptions(useDataProtectionKeyChain: false),
   );
   final uuid = const Uuid();
   VoidCallback? onUnauthorized;
 
+  /// Picks API_BASE from dart-define, else the Android emulator host, else localhost.
   String _baseUrl() {
+    // Live builds pass --dart-define=API_BASE=https://host/api/v1
     const fromEnv = String.fromEnvironment('API_BASE');
     if (fromEnv.isNotEmpty) return fromEnv;
     if (!kIsWeb && Platform.isAndroid) {
+      // Android emulator reaches the host machine at 10.0.2.2, not 127.0.0.1.
       return 'http://10.0.2.2:8080/api/v1';
     }
     return 'http://127.0.0.1:8080/api/v1';
   }
 
+  /// POSTs JSON. Money writes pass [idempotent] so the request includes a fresh Idempotency-Key.
   Future<Map<String, dynamic>> post(String path, Map<String, dynamic> body, {bool idempotent = false}) async {
     return _guard(() async {
       final response = await dio.post(path, data: body, options: Options(headers: {
+        // Fund, transfer, and withdraw send a fresh Idempotency-Key on each tap.
         if (idempotent) 'Idempotency-Key': uuid.v4(),
       }));
       return Map<String, dynamic>.from(response.data as Map);
     }, authRequest: path.startsWith('/auth/'));
   }
 
+  /// GETs a path and returns the decoded JSON body.
   Future<dynamic> get(String path) async {
     return _guard(() async {
       final response = await dio.get(path);
@@ -74,12 +88,14 @@ class ApiClient {
     }, authRequest: path.startsWith('/auth/'));
   }
 
+  /// Runs a request, maps Dio failures, and signs out when a non-auth call returns 401.
   Future<T> _guard<T>(Future<T> Function() run, {required bool authRequest}) async {
     try {
       return await run();
     } on DioException catch (error) {
       final mapped = _map(error, authRequest: authRequest);
       if (mapped.unauthorized && !authRequest) {
+        // Expired or revoked session: drop the token and send the user back to login.
         await logout();
         onUnauthorized?.call();
       }
@@ -87,6 +103,7 @@ class ApiClient {
     }
   }
 
+  /// Turns a DioException into an [ApiException] with a short, user-facing message.
   ApiException _map(DioException error, {required bool authRequest}) {
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
@@ -169,6 +186,7 @@ class ApiClient {
     );
   }
 
+  /// Reads `message` or `error` from a JSON or short string response body.
   String? _serverMessage(dynamic data) {
     if (data is Map) {
       final message = data['message'];
@@ -182,6 +200,7 @@ class ApiClient {
     return null;
   }
 
+  /// Normalizes Laravel `errors` into field name → message list.
   Map<String, List<String>> _fieldErrors(dynamic data) {
     if (data is! Map || data['errors'] is! Map) return const {};
     final raw = Map<String, dynamic>.from(data['errors'] as Map);
@@ -193,6 +212,7 @@ class ApiClient {
     });
   }
 
+  /// First validation message, used when a 422 has no top-level `message`.
   String? _firstFieldError(Map<String, List<String>> fieldErrors) {
     for (final messages in fieldErrors.values) {
       if (messages.isNotEmpty) return messages.first;
@@ -200,14 +220,18 @@ class ApiClient {
     return null;
   }
 
+  /// Persists the login token after password, OTP, or register succeeds.
   Future<void> saveSession(Map<String, dynamic> result) async {
     await writeStored('token', result['token'] as String);
   }
 
+  /// Clears the stored bearer token. Callers then route to login.
   Future<void> logout() => deleteStored('token');
 
+  /// True when a token is present in secure storage.
   Future<bool> get signedIn async => (await readStored('token')) != null;
 
+  /// Reads a secure-storage key. Platform failures become a retryable [ApiException].
   Future<String?> readStored(String key) async {
     try {
       return await storage.read(key: key);
@@ -216,6 +240,7 @@ class ApiClient {
     }
   }
 
+  /// Writes a secure-storage key. Used for the session token and theme.
   Future<void> writeStored(String key, String value) async {
     try {
       await storage.write(key: key, value: value);
@@ -224,6 +249,7 @@ class ApiClient {
     }
   }
 
+  /// Deletes a secure-storage key during logout or a 401 sign-out.
   Future<void> deleteStored(String key) async {
     try {
       await storage.delete(key: key);

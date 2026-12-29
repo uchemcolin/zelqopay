@@ -1,3 +1,4 @@
+// Integration capture of login, register, home, activity, pay, and profile in both themes.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +6,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zelqopay/main.dart' as app;
 
+/// Walks the wallet UI and takes named screenshots for the demo reel.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -96,6 +98,7 @@ void main() {
   });
 }
 
+/// Taps Sign out and waits until the login screen is visible.
 Future<void> _signOut(WidgetTester tester) async {
   final signOut = find.text('Sign out', skipOffstage: false);
   await _waitFor(tester, signOut);
@@ -105,6 +108,7 @@ Future<void> _signOut(WidgetTester tester) async {
   await _waitFor(tester, find.text('Log in'));
 }
 
+/// Switches to dark theme when the light-theme toggle is showing.
 Future<void> _ensureDark(WidgetTester tester) async {
   if (find.byTooltip('Switch to dark theme').evaluate().isNotEmpty) {
     await tester.tap(find.byTooltip('Switch to dark theme'));
@@ -112,6 +116,7 @@ Future<void> _ensureDark(WidgetTester tester) async {
   }
 }
 
+/// Captures [name] on device, or prints a host marker when macOS has no screenshot plugin.
 Future<void> _shot(
   IntegrationTestWidgetsFlutterBinding binding,
   WidgetTester tester,
@@ -132,6 +137,7 @@ Future<void> _shot(
   await Future<void>.delayed(const Duration(milliseconds: 900));
 }
 
+/// Opens a bottom-nav or rail tab by its visible label.
 Future<void> _openTab(WidgetTester tester, String label) async {
   final tab = find.text(label);
   expect(tab, findsWidgets);
@@ -140,6 +146,7 @@ Future<void> _openTab(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+/// Pumps until [finder] matches, or fails with the visible text on screen.
 Future<void> _waitFor(
   WidgetTester tester,
   Finder finder, {
@@ -163,6 +170,7 @@ Future<void> _waitFor(
   fail('Timed out waiting for $finder. Visible text: $visible');
 }
 
+/// Pumps until [finder] no longer matches, used after loading labels.
 Future<void> _waitGone(WidgetTester tester, Finder finder) async {
   final end = DateTime.now().add(const Duration(seconds: 25));
   while (DateTime.now().isBefore(end)) {

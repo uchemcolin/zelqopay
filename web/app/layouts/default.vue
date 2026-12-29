@@ -1,6 +1,7 @@
 <!-- Shared wallet chrome: nav, theme toggle, and the request progress bar. -->
 <template>
   <div class="min-h-screen" style="background: var(--canvas); color: var(--ink)">
+    <!-- pending is the in-flight count from useApi; the bar shows while any request is open. -->
     <div v-if="api.pending.value" class="request-bar" role="progressbar" aria-label="Waiting for ZelqoPay" />
     <header class="sticky top-0 z-30 border-b backdrop-blur" style="border-color: var(--line); background: var(--header)">
       <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
@@ -14,6 +15,7 @@
             <NuxtLink to="/history" class="hover:opacity-80">Activity</NuxtLink>
             <NuxtLink to="/notifications" class="hover:opacity-80">Inbox</NuxtLink>
             <NuxtLink to="/kyc" class="hover:opacity-80">KYC</NuxtLink>
+            <!-- Admin link is hidden unless /me returned role admin. The API still 403s otherwise. -->
             <NuxtLink v-if="api.user.value.role === 'admin'" to="/admin" class="hover:opacity-80">Admin</NuxtLink>
             <button class="btn-ghost whitespace-nowrap" :disabled="signingOut" @click="signOut">{{ signingOut ? 'Signing out…' : 'Sign out' }}</button>
           </template>
@@ -47,6 +49,9 @@
 </template>
 
 <script setup lang="ts">
+// Default layout: header, session restore, sign-out, and the request progress bar.
+// After a refresh the zelqo_token cookie may still be set while user is empty,
+// so onMounted calls /me. A 401 clears the cookie inside useApi.
 const api = useApi()
 const signingOut = ref(false)
 const sessionError = ref('')
@@ -56,6 +61,8 @@ onMounted(async () => {
   await retrySession()
 })
 
+// Clears the token cookie and in-memory user, then sends the visitor to login.
+// There is no server logout call; the cookie is the session.
 async function signOut() {
   signingOut.value = true
   try {
@@ -66,6 +73,8 @@ async function signOut() {
   }
 }
 
+// Reloads /me when a token cookie exists. If the cookie was cleared by a 401,
+// the retry button becomes "Log in" and this function navigates there.
 async function retrySession() {
   if (!api.token.value) {
     await navigateTo('/login')

@@ -6,12 +6,17 @@ import '../main.dart';
 import '../theme/zelqo_theme.dart';
 import '../widgets/zelqo_widgets.dart';
 
+/// Login screen with password and email OTP modes.
 class LoginScreen extends StatefulWidget {
+  /// Creates the login route.
   const LoginScreen({super.key});
+
+  /// Creates mutable form state for password and OTP login.
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
+/// Holds login fields, OTP toggle, busy/error flags, and submit handlers.
 class _LoginScreenState extends State<LoginScreen> {
   final login = TextEditingController(text: 'ada@zelqopay.test');
   final password = TextEditingController(text: 'password');
@@ -24,6 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
   String? debugCode;
   String? error;
 
+  /// Posts email-or-phone plus password, saves the token, then opens home.
   Future<void> submitPassword() async {
     setState(() {
       busy = true;
@@ -31,6 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     try {
       final result = await api.post('/auth/login', {'login': login.text, 'password': password.text, 'device': 'flutter'});
+      // Token is written to secure storage before routing into the wallet.
       await api.saveSession(result);
       if (mounted) context.go('/');
     } catch (e) {
@@ -40,6 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Requests an email OTP. Local APIs may return a debug code for the form.
   Future<void> sendOtp() async {
     setState(() {
       busy = true;
@@ -58,6 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Verifies the typed OTP, saves the token, then opens home.
   Future<void> verifyOtp() async {
     setState(() {
       busy = true;
@@ -74,6 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Builds the branded login form, theme toggle, and create-wallet link.
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;

@@ -7,6 +7,9 @@
 </template>
 
 <script setup lang="ts">
+// Error banner for API failures, network errors, and session expiry.
+// retryLabel defaults to "Try again". The layout overrides it to "Log in"
+// when the zelqo_token cookie has already been cleared by a 401.
 withDefaults(defineProps<{ message: string, retryLabel?: string }>(), { retryLabel: 'Try again' })
 defineEmits<{ retry: [] }>()
 </script>

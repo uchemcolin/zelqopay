@@ -29,10 +29,13 @@
 </template>
 
 <script setup lang="ts">
+// Withdraw page. Auth required. The user first saves a Nigerian bank account,
+// then pays out from the wallet. The API rejects unverified KYC with an error.
 definePageMeta({ middleware: 'auth' })
 const api = useApi()
 const banks = ref<any[]>([])
 const bankId = ref('')
+// Prefill a local seed bank so developers can save an account quickly.
 const bankCode = ref('058')
 const accountNumber = ref('0123456789')
 const accountName = ref('Ada Okafor')
@@ -44,6 +47,7 @@ const loading = ref(true)
 const saving = ref(false)
 const busy = ref(false)
 
+// GET /bank-accounts. The payout form only lists last4, never the full number.
 async function load() {
   loading.value = true
   loadError.value = ''
@@ -57,6 +61,8 @@ async function load() {
 }
 onMounted(load)
 
+// POST /bank-accounts with bank_code, account_number, and account_name.
+// Reloads the list so the new account appears in the payout select.
 async function saveBank() {
   error.value = ''
   success.value = ''
@@ -75,6 +81,8 @@ async function saveBank() {
   }
 }
 
+// POST /withdrawals with bank_account_id, amount_kobo, and an Idempotency-Key
+// so a retry cannot pay out twice. Amount is entered in naira.
 async function withdraw() {
   error.value = ''
   success.value = ''

@@ -27,6 +27,10 @@ export const options = {
   },
 };
 
+/**
+ * Logs in with a seeded load account and returns the bearer token.
+ * Local load only.
+ */
 function login(email) {
   const res = http.post(
     `${BASE}/auth/login`,
@@ -37,9 +41,14 @@ function login(email) {
   return res.json('token');
 }
 
+/**
+ * Default VU loop: login, read profile/wallet/history, then sometimes transfer.
+ * Transfers write money and must stay on the local API.
+ */
 export default function walletJourney() {
   const email = accounts[(__VU - 1) % accounts.length];
   const peer = accounts[__VU % accounts.length];
+  // Login step: pick this VU's account and exchange credentials for a token.
   const token = login(email);
   if (!token) {
     sleep(1);
@@ -52,6 +61,7 @@ export default function walletJourney() {
     'Content-Type': 'application/json',
   };
 
+  // Wallet step: read profile, balance, and recent history.
   const me = http.get(`${BASE}/me`, { headers });
   const wallet = http.get(`${BASE}/wallet`, { headers });
   const history = http.get(`${BASE}/transactions?page=1&per_page=15`, { headers });
@@ -60,6 +70,7 @@ export default function walletJourney() {
   check(history, { 'history 200': (r) => r.status === 200 });
 
   if (__ITER % 4 === 0) {
+    // Transfer step: every fourth iteration posts a small peer transfer with an Idempotency-Key.
     const transfer = http.post(
       `${BASE}/transfers`,
       JSON.stringify({ recipient: peer, amount_kobo: 100 }),

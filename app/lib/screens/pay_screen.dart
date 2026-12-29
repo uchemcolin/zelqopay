@@ -6,13 +6,18 @@ import '../main.dart';
 import '../theme/zelqo_theme.dart';
 import '../widgets/zelqo_widgets.dart';
 
+/// Pay screen with Fund, Send, and Withdraw tabs.
 class PayScreen extends StatefulWidget {
+  /// Creates Pay, optionally opening [initialMode] (`fund`, `send`, or `withdraw`).
   const PayScreen({super.key, this.initialMode = 'fund'});
   final String initialMode;
+
+  /// Creates mutable amount, recipient, and bank-account state.
   @override
   State<PayScreen> createState() => _PayScreenState();
 }
 
+/// Holds Pay form state and the fund / send / withdraw / save-bank actions.
 class _PayScreenState extends State<PayScreen> {
   final amount = TextEditingController(text: '1000');
   final recipient = TextEditingController();
@@ -28,6 +33,7 @@ class _PayScreenState extends State<PayScreen> {
   String? selectedBankId;
   String? bankError;
 
+  /// Normalizes the route mode and loads saved bank accounts.
   @override
   void initState() {
     super.initState();
@@ -35,6 +41,7 @@ class _PayScreenState extends State<PayScreen> {
     loadBanks();
   }
 
+  /// Switches tabs when Home opens Pay with a different `mode` query.
   @override
   void didUpdateWidget(covariant PayScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -43,10 +50,12 @@ class _PayScreenState extends State<PayScreen> {
     }
   }
 
+  /// Maps unknown mode values back to `fund`.
   String _normalize(String value) {
     return (value == 'send' || value == 'withdraw') ? value : 'fund';
   }
 
+  /// Fetches saved Nigerian bank accounts for the withdraw tab.
   Future<void> loadBanks() async {
     setState(() {
       loadingBanks = true;
@@ -67,8 +76,10 @@ class _PayScreenState extends State<PayScreen> {
     }
   }
 
+  /// Converts the naira field to integer kobo for the API.
   int get amountKobo => ((double.tryParse(amount.text) ?? 0) * 100).round();
 
+  /// Runs a money action with busy/error handling shared by fund, send, and withdraw.
   Future<void> run(Future<void> Function() action) async {
     setState(() {
       busy = true;
@@ -84,22 +95,28 @@ class _PayScreenState extends State<PayScreen> {
     }
   }
 
+  /// Starts funding and opens the Paystack or mock checkout URL in the browser.
   Future<void> fund() => run(() async {
+        // Funding is a money write, so the client attaches an Idempotency-Key.
         final result = await api.post('/funding', {'amount_kobo': amountKobo}, idempotent: true);
         final url = result['authorization_url'] as String?;
         if (url != null) {
+          // Paystack (or the local mock) returns a hosted checkout URL; open it externally.
           await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
         }
         setState(() => message = 'Checkout opened. Complete payment to fund the wallet.');
         if (mounted) showZelqoSnack(context, 'Checkout opened. Complete payment to fund the wallet.');
       });
 
+  /// Sends naira to another ZelqoPay wallet by email or phone.
   Future<void> send() => run(() async {
+        // Transfers are money writes and send a fresh Idempotency-Key.
         await api.post('/transfers', {'recipient': recipient.text, 'amount_kobo': amountKobo}, idempotent: true);
         setState(() => message = 'Transfer completed');
         if (mounted) showZelqoSnack(context, 'Transfer completed');
       });
 
+  /// Saves a payout bank account, then reloads the withdraw dropdown.
   Future<void> saveBank() => run(() async {
         await api.post('/bank-accounts', {
           'bank_code': bankCode.text,
@@ -111,15 +128,18 @@ class _PayScreenState extends State<PayScreen> {
         if (mounted) showZelqoSnack(context, 'Bank account saved');
       });
 
+  /// Withdraws naira to the selected saved bank account.
   Future<void> withdraw() => run(() async {
         if (selectedBankId == null) {
           throw Exception('Save a bank account first');
         }
+        // Withdrawals are money writes and send a fresh Idempotency-Key.
         await api.post('/withdrawals', {'bank_account_id': selectedBankId, 'amount_kobo': amountKobo}, idempotent: true);
         setState(() => message = 'Withdrawal submitted');
         if (mounted) showZelqoSnack(context, 'Withdrawal submitted');
       });
 
+  /// Builds the mode tabs, amount chips, and the active fund/send/withdraw form.
   @override
   Widget build(BuildContext context) {
     final subtitle = switch (mode) {

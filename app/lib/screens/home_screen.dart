@@ -6,12 +6,17 @@ import '../main.dart';
 import '../theme/zelqo_theme.dart';
 import '../widgets/zelqo_widgets.dart';
 
+/// Wallet home: balance, KYC pill, money actions, and the last few transactions.
 class HomeScreen extends StatefulWidget {
+  /// Creates the home route.
   const HomeScreen({super.key});
+
+  /// Creates mutable wallet and history state.
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+/// Loads `/wallet` and a short transaction page, then renders the balance card.
 class _HomeScreenState extends State<HomeScreen> {
   Map<String, dynamic>? wallet;
   List<dynamic> recent = [];
@@ -19,12 +24,14 @@ class _HomeScreenState extends State<HomeScreen> {
   bool loading = true;
   String? error;
 
+  /// Starts the first wallet fetch after the widget is inserted.
   @override
   void initState() {
     super.initState();
     load();
   }
 
+  /// Reloads balance and the five most recent transactions.
   Future<void> load() async {
     setState(() {
       loading = wallet == null;
@@ -47,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// Builds the greeting, hideable balance, Fund/Send/Withdraw, and recent list.
   @override
   Widget build(BuildContext context) {
     final balance = (wallet?['balance_kobo'] as num?)?.toInt() ?? 0;
@@ -158,10 +166,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+/// One ledger row: type icon, reference, naira amount, and status pill.
 class TransactionTile extends StatelessWidget {
+  /// Creates a tile from a transaction JSON map.
   const TransactionTile({super.key, required this.tx});
   final Map<String, dynamic> tx;
 
+  /// Maps funding, withdrawal, and reversal types to icons and formats kobo as naira.
   @override
   Widget build(BuildContext context) {
     final type = '${tx['type'] ?? ''}';

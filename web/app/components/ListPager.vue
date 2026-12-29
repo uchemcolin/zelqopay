@@ -1,13 +1,19 @@
 <!-- Previous/next pager bound to Laravel pagination metadata. -->
 <script setup lang="ts">
+// Pager for history, inbox, and admin lists. page and pageSize are two-way
+// models so the parent can send page and per_page to the Laravel API.
+// total and totalPages come from the paginator (total, last_page).
 const page = defineModel<number>('page', { default: 1 })
 const pageSize = defineModel<number>('pageSize', { default: 15 })
 const props = defineProps<{ total: number, totalPages: number, disabled?: boolean }>()
 const emit = defineEmits<{ change: [] }>()
 const sizes = [10, 15, 25, 50]
+// 1-based range shown as "from–to of total". Empty lists show 0–0 of 0.
 const from = computed(() => props.total === 0 ? 0 : (page.value - 1) * pageSize.value + 1)
 const to = computed(() => Math.min(props.total, page.value * pageSize.value))
 
+// Clamp to [1, totalPages]. Skip the emit if the page did not actually change
+// (for example clicking Previous on page 1).
 function go(next: number) {
   const clamped = Math.min(Math.max(1, next), Math.max(1, props.totalPages))
   if (clamped === page.value) return
@@ -15,6 +21,8 @@ function go(next: number) {
   emit('change')
 }
 
+// Changing rows-per-page always returns to page 1 so the user sees the start
+// of the new page size, then asks the parent to reload.
 function changeSize() {
   page.value = 1
   emit('change')

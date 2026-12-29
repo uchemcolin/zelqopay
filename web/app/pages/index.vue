@@ -47,6 +47,8 @@
 </template>
 
 <script setup lang="ts">
+// Wallet home. Requires the auth middleware (token cookie + /me). Loads the
+// wallet balance and the five most recent ledger rows. Amounts arrive in kobo.
 definePageMeta({ middleware: 'auth' })
 const api = useApi()
 const hidden = ref(false)
@@ -56,10 +58,14 @@ const loading = ref(true)
 const error = ref('')
 const balance = computed(() => wallet.value?.balance_kobo || 0)
 
+// Funding is always incoming. A transfer is incoming when this user is the
+// counterparty (the recipient), not the sender.
 function incoming(tx: any) {
   return tx.type === 'funding' || tx.counterparty_user_id === api.user.value?.id
 }
 
+// GET /wallet for the balance, then GET /transactions?per_page=5 for the preview.
+// A 401 here clears the zelqo_token cookie inside useApi.
 async function load() {
   loading.value = true
   error.value = ''

@@ -6,12 +6,17 @@ import '../main.dart';
 import '../theme/zelqo_theme.dart';
 import '../widgets/zelqo_widgets.dart';
 
+/// Registration form that opens a wallet and stores the new session token.
 class RegisterScreen extends StatefulWidget {
+  /// Creates the register route.
   const RegisterScreen({super.key});
+
+  /// Creates mutable form state for names, contact, and password.
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
+/// Holds register fields, busy/error flags, and the create-wallet submit.
 class _RegisterScreenState extends State<RegisterScreen> {
   final firstname = TextEditingController();
   final middlename = TextEditingController();
@@ -23,6 +28,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool hidePassword = true;
   String? error;
 
+  /// Posts the register payload, saves the token, then opens home.
   Future<void> submit() async {
     setState(() {
       busy = true;
@@ -37,6 +43,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         'phone': phone.text,
         'password': password.text,
       });
+      // New session token is stored before leaving the form.
       await api.saveSession(result);
       if (mounted) context.go('/');
     } catch (e) {
@@ -46,6 +53,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
+  /// Builds the legal-name form, back-to-login control, and create button.
   @override
   Widget build(BuildContext context) {
     final ink = zelqoInk(context);

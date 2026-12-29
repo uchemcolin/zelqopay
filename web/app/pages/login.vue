@@ -18,9 +18,11 @@
         <input v-model="password" type="password" class="field" placeholder="Password">
         <BusyButton :busy="busy" busy-label="Signing in…">Log in</BusyButton>
       </form>
+      <!-- OTP form is two-step: first submit sends the code; after otpSent it verifies. -->
       <form v-else class="mt-6 space-y-4" @submit.prevent="otpSent ? submitOtp() : sendOtp()">
         <input v-model="email" type="email" class="field" placeholder="Email">
         <input v-if="otpSent" v-model="code" class="field" placeholder="6-digit code">
+        <!-- Shown only when the API returns debug_code in local/dev. Production omits it. -->
         <p v-if="debugCode" class="text-sm text-pending">Local debug code: {{ debugCode }}</p>
         <BusyButton :busy="busy" :busy-label="otpSent ? 'Verifying…' : 'Sending code…'">{{ otpSent ? 'Verify code' : 'Send code' }}</BusyButton>
       </form>
@@ -31,8 +33,11 @@
 </template>
 
 <script setup lang="ts">
+// Login page: password form or email OTP. On success useApi writes the bearer
+// token into the zelqo_token cookie and we redirect to the wallet home.
 const api = useApi()
 const mode = ref<'password' | 'otp'>('password')
+// Prefill the local seed account so developers can sign in quickly.
 const login = ref('ada@zelqopay.test')
 const password = ref('password')
 const email = ref('ada@zelqopay.test')
@@ -42,6 +47,8 @@ const debugCode = ref('')
 const error = ref('')
 const busy = ref(false)
 
+// POST /auth/login with email-or-phone plus password. useApi stores the token
+// cookie and user profile; then we send the user to the wallet home.
 async function submitPassword() {
   error.value = ''
   busy.value = true
@@ -55,6 +62,8 @@ async function submitPassword() {
   }
 }
 
+// POST /auth/otp/request. After a successful send the form switches to the
+// verify step. debug_code is only present when the API is running locally.
 async function sendOtp() {
   error.value = ''
   busy.value = true
@@ -69,6 +78,8 @@ async function sendOtp() {
   }
 }
 
+// POST /auth/otp/verify with the email and the 6-digit code. Same cookie
+// write as password login, then redirect home.
 async function submitOtp() {
   error.value = ''
   busy.value = true

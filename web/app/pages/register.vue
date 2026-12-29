@@ -20,6 +20,8 @@
 </template>
 
 <script setup lang="ts">
+// Registration page. Collects split names, email, phone, and password, then
+// POSTs /auth/register. Success writes the zelqo_token cookie and opens the wallet.
 const api = useApi()
 const firstname = ref('')
 const middlename = ref('')
@@ -30,6 +32,8 @@ const password = ref('')
 const error = ref('')
 const busy = ref(false)
 
+// POST /auth/register. The API validates phone format (Nigerian without + or
+// international with +) and returns a token so the user is logged in immediately.
 async function submit() {
   error.value = ''
   busy.value = true

@@ -56,6 +56,7 @@ app/windows/flutter/ephemeral/
 
 # Local architecture and deploy notes. Keep them on disk, not on GitHub.
 docs/*.md
+ZelqoPay BRD.md
 
 # Demo leftovers
 docs/demo/raw/

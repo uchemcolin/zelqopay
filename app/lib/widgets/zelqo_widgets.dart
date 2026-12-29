@@ -5,12 +5,15 @@ import '../api/client.dart';
 import '../main.dart';
 import '../theme/zelqo_theme.dart';
 
+/// Icon button that flips between dark and light theme.
 class ThemeToggleButton extends StatelessWidget {
+  /// Creates a toggle for the given [mode].
   const ThemeToggleButton({super.key, required this.mode, required this.onChanged});
 
   final ThemeMode mode;
   final ValueChanged<ThemeMode> onChanged;
 
+  /// Shows a sun or moon icon and reports the opposite mode on tap.
   @override
   Widget build(BuildContext context) {
     final dark = mode == ThemeMode.dark;
@@ -22,11 +25,14 @@ class ThemeToggleButton extends StatelessWidget {
   }
 }
 
+/// Rounded ZelqoPay mark used on login, register, and headers.
 class ZelqoLogo extends StatelessWidget {
+  /// Creates a logo of [size] logical pixels.
   const ZelqoLogo({super.key, this.size = 72});
 
   final double size;
 
+  /// Draws the asset with a rounded square clip.
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
@@ -36,12 +42,15 @@ class ZelqoLogo extends StatelessWidget {
   }
 }
 
+/// Title row for signed-in screens, including the theme toggle.
 class ScreenHeader extends StatelessWidget {
+  /// Creates a header with [title] and optional [subtitle].
   const ScreenHeader({super.key, required this.title, this.subtitle});
 
   final String title;
   final String? subtitle;
 
+  /// Lays out the title, subtitle, and theme toggle.
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -71,12 +80,15 @@ class ScreenHeader extends StatelessWidget {
   }
 }
 
+/// Padded card used for forms, tiles, and empty states.
 class ZelqoCard extends StatelessWidget {
+  /// Wraps [child] with optional [padding].
   const ZelqoCard({super.key, required this.child, this.padding = const EdgeInsets.all(20)});
 
   final Widget child;
   final EdgeInsets padding;
 
+  /// Applies the theme card shape and inner padding.
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -85,11 +97,14 @@ class ZelqoCard extends StatelessWidget {
   }
 }
 
+/// Coloured pill for KYC and transaction status labels.
 class StatusPill extends StatelessWidget {
+  /// Creates a pill for [label].
   const StatusPill({super.key, required this.label});
 
   final String label;
 
+  /// Maps success, pending, and failed labels to brand colours.
   @override
   Widget build(BuildContext context) {
     final normalized = label.toLowerCase();
@@ -110,13 +125,16 @@ class StatusPill extends StatelessWidget {
   }
 }
 
+/// Home-screen action: Fund, Send, or Withdraw.
 class MoneyAction extends StatelessWidget {
+  /// Creates a tappable money action with [icon] and [label].
   const MoneyAction({super.key, required this.icon, required this.label, required this.onTap});
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
 
+  /// Draws a circular icon and label that fills one third of the action row.
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -146,13 +164,16 @@ class MoneyAction extends StatelessWidget {
   }
 }
 
+/// Placeholder when a list has no rows.
 class EmptyState extends StatelessWidget {
+  /// Creates an empty state with [icon], [title], and [body].
   const EmptyState({super.key, required this.icon, required this.title, required this.body});
 
   final IconData icon;
   final String title;
   final String body;
 
+  /// Centres the icon and copy inside a card.
   @override
   Widget build(BuildContext context) {
     return ZelqoCard(
@@ -173,18 +194,21 @@ class EmptyState extends StatelessWidget {
   }
 }
 
+/// Joins first, middle, and last name, skipping blanks.
 String displayName(Map<String, dynamic>? user) {
   return [user?['firstname'], user?['middlename'], user?['lastname']]
       .where((part) => part != null && '$part'.trim().isNotEmpty)
       .join(' ');
 }
 
+/// Up to two initials from [name], or `Z` when the name is empty.
 String initialsFor(String name) {
   final parts = name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty).toList();
   if (parts.isEmpty) return 'Z';
   return parts.take(2).map((part) => part[0].toUpperCase()).join();
 }
 
+/// Turns API, platform, and generic errors into a short user message.
 String apiErrorMessage(Object error) {
   if (error is ApiException) return error.message;
   final text = error.toString();
@@ -194,11 +218,14 @@ String apiErrorMessage(Object error) {
   return text.replaceFirst('Exception: ', '').replaceFirst('DioException: ', '');
 }
 
+/// Centred spinner with a short loading label.
 class PageLoader extends StatelessWidget {
+  /// Creates a loader. [label] defaults to `Loading…`.
   const PageLoader({super.key, this.label = 'Loading…'});
 
   final String label;
 
+  /// Shows the spinner and label with vertical padding.
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -214,12 +241,15 @@ class PageLoader extends StatelessWidget {
   }
 }
 
+/// Error banner with an optional Try again action.
 class ErrorCard extends StatelessWidget {
+  /// Creates an error card. Pass [onRetry] to show the retry button.
   const ErrorCard({super.key, required this.message, this.onRetry});
 
   final String message;
   final VoidCallback? onRetry;
 
+  /// Renders the danger icon, message, and optional retry button.
   @override
   Widget build(BuildContext context) {
     return ZelqoCard(
@@ -250,7 +280,9 @@ class ErrorCard extends StatelessWidget {
   }
 }
 
+/// Primary or outlined button that swaps to a spinner while [busy].
 class LoadingButton extends StatelessWidget {
+  /// Creates a loading button. [outlined] uses the secondary style.
   const LoadingButton({
     super.key,
     required this.label,
@@ -266,6 +298,7 @@ class LoadingButton extends StatelessWidget {
   final bool outlined;
   final VoidCallback? onPressed;
 
+  /// Disables the button while busy and shows [busyLabel] beside a spinner.
   @override
   Widget build(BuildContext context) {
     final labelColor = outlined ? zelqoInk(context) : Colors.white;
@@ -293,6 +326,7 @@ class LoadingButton extends StatelessWidget {
   }
 }
 
+/// Shows a green success snackbar, or a red one when [error] is true.
 void showZelqoSnack(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(

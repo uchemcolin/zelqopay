@@ -27,6 +27,7 @@
         <button class="btn-ghost" type="button" :disabled="loading" @click="clear">Clear</button>
       </div>
     </form>
+    <!-- Active filters as removable chips. Removing one re-runs the query from page 1. -->
     <div class="mt-3 flex flex-wrap gap-2">
       <button v-for="chip in chips" :key="chip.key" class="btn-ghost text-sm" type="button" :disabled="loading" @click="remove(chip.key)">{{ chip.label }} ×</button>
     </div>
@@ -50,6 +51,8 @@
 </template>
 
 <script setup lang="ts">
+// Activity history. Auth required. Filters and Laravel pagination (page,
+// per_page, last_page, total) are sent as query params to GET /transactions.
 definePageMeta({ middleware: 'auth' })
 const api = useApi()
 const rows = ref<any[]>([])
@@ -60,8 +63,11 @@ const lastPage = ref(1)
 const loading = ref(true)
 const error = ref('')
 const filters = reactive({ q: '', type: '', status: '', from: '', to: '' })
+// Only non-empty filters become chips, so the user can drop one without clearing all.
 const chips = computed(() => Object.entries(filters).filter(([, value]) => value).map(([key, value]) => ({ key, label: `${key}: ${value}` })))
 
+// GET /transactions with page, per_page, and any filled filters. Empty filter
+// keys are omitted so the API treats them as "all".
 async function load() {
   loading.value = true
   error.value = ''
@@ -79,11 +85,13 @@ async function load() {
   }
 }
 
+// Applying filters always resets to page 1 so the user does not land on an empty later page.
 function apply() {
   page.value = 1
   load()
 }
 
+// Wipe every filter field, then reload from page 1.
 function clear() {
   filters.q = ''
   filters.type = ''
@@ -93,6 +101,7 @@ function clear() {
   apply()
 }
 
+// Drop a single chip (one filter key) and reload from page 1.
 function remove(key: string) {
   ;(filters as any)[key] = ''
   apply()
