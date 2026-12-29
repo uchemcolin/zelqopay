@@ -41,7 +41,7 @@ Login accepts password or email OTP. Live inbox rows can still show `Failed` whi
 | `backend/` | Laravel Go API, queue worker, scheduler, mail, and Docker Compose |
 | `web/` | Nuxt 4 wallet and `/admin` console |
 | `app/` | Flutter wallet |
-| `docs/` | Schema, architecture, deploy plans, locking, Flutter setup, and demo media |
+| `docs/` | Public demo media. Architecture, schema, locking, and deploy notes stay local and are not published. |
 | `load/` | k6 scripts and reports |
 | `logo/` | Brand mark used by the apps and emails |
 
